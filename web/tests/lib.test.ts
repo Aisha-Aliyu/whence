@@ -1,7 +1,7 @@
 // Unit tests for the web app's own logic. Run with: pnpm test
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { type Citation, segments, sourceName } from "../lib/answer.ts";
+import { type Citation, segments, sourceName, sourcePlace } from "../lib/answer.ts";
 import { config } from "../lib/config.ts";
 import { RateLimiter } from "../lib/rate-limit.ts";
 import { safePath } from "../lib/safe-path.ts";
@@ -78,6 +78,7 @@ describe("segments", () => {
 
   it("names a source for screen readers", () => {
     assert.equal(sourceName(citation, 1), "Source 1, policy.pdf, page 4");
+    assert.equal(sourcePlace(citation), "policy.pdf, page 4");
   });
 });
 

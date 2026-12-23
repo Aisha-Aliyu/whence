@@ -1,46 +1,64 @@
 "use client";
 
-import { type FormEvent, useRef, useState } from "react";
-import { type Citation, type Outcome, segments, sourceName } from "@/lib/answer";
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type Citation, type Outcome, segments, sourceName, sourcePlace } from "@/lib/answer";
 import { parseEvents } from "@/lib/sse";
-import { Icon, Message } from "./chrome";
+import { Message } from "./chrome";
+import { Icon, Mark } from "./icon";
 
 type Source = { citation: Citation; number: number };
+type Turn = { id: number; question: string; text: string; outcome: Outcome | null; error: string; done: boolean };
+type Open = (citation: Citation, number: number) => void;
 
 /**
- * Asks a question and shows the answer as it streams in. Model text is only
- * ever rendered as text. Citation chips open the source viewer, a modal dialog
- * that returns focus to the chip when it closes.
+ * A conversation with the workspace's documents. Each question is answered on
+ * its own, and its answer streams in under it. Model text is only ever
+ * rendered as text. Citation chips open the source viewer, a modal dialog that
+ * returns focus to the chip when it closes.
  */
-export function Ask({ workspace, documents }: { workspace: string; documents: number }) {
+export function Ask({ workspace, name, documents }: { workspace: string; name: string; documents: number }) {
   const [question, setQuestion] = useState("");
-  const [streamed, setStreamed] = useState("");
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [turns, setTurns] = useState<Turn[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [source, setSource] = useState<Source | null>(null);
   const viewer = useRef<HTMLDialogElement>(null);
+  const latest = useRef<HTMLElement>(null);
+  const nextId = useRef(0);
+
+  // Bring each new question to the top of the view as its answer starts.
+  useEffect(() => {
+    latest.current?.scrollIntoView({ block: "start" });
+  }, [turns.length]);
+
+  function update(id: number, change: (turn: Turn) => Partial<Turn>) {
+    setTurns((all) => all.map((turn) => (turn.id === id ? { ...turn, ...change(turn) } : turn)));
+  }
 
   async function ask(event: FormEvent) {
     event.preventDefault();
-    if (busy || question.trim().length < 3) {
+    if (busy) return;
+    const text = question.trim();
+    if (text.length < 3) {
       setError("Ask a question of at least 3 characters.");
       return;
     }
-    setBusy(true);
+    const id = nextId.current++;
+    setTurns((all) => [...all, { id, question: text, text: "", outcome: null, error: "", done: false }]);
+    setQuestion("");
     setError("");
-    setStreamed("");
-    setOutcome(null);
+    setBusy(true);
     try {
       const response = await fetch(`/api/workspaces/${workspace}/ask`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question: text }),
         signal: AbortSignal.timeout(160_000), // covers the whole stream, not only the start
       });
       if (!response.ok || !response.body) {
         const body = await response.json().catch(() => null);
-        setError(body?.error?.message ?? "Whence could not answer just now. Try again in a minute.");
+        const message = body?.error?.message ?? "Whence could not answer just now. Try again in a minute.";
+        update(id, () => ({ error: message }));
         return;
       }
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -51,19 +69,30 @@ export function Ask({ workspace, documents }: { workspace: string; documents: nu
         if (done) break;
         const parsed = parseEvents(buffer + value);
         buffer = parsed.rest;
-        for (const { event: name, data } of parsed.events) {
-          if (name === "token") setStreamed((text) => text + (data as { text: string }).text);
-          if (name === "done") setOutcome(data as Outcome);
-          if (name === "error") setError((data as { message: string }).message);
-          if (name === "done" || name === "error") finished = true;
+        for (const { event: kind, data } of parsed.events) {
+          if (kind === "token") update(id, (turn) => ({ text: turn.text + (data as { text: string }).text }));
+          if (kind === "done") update(id, () => ({ outcome: data as Outcome }));
+          if (kind === "error") update(id, () => ({ error: (data as { message: string }).message }));
+          if (kind === "done" || kind === "error") finished = true;
         }
       }
       // A stream that ends without its last event is an unfinished answer.
-      if (!finished) setError("The answer stopped before it finished. Do not rely on it, and try again.");
+      if (!finished) {
+        update(id, () => ({ error: "The answer stopped before it finished. Do not rely on it, and try again." }));
+      }
     } catch {
-      setError("The connection dropped before the answer finished. Try again.");
+      update(id, () => ({ error: "The connection dropped before the answer finished. Try again." }));
     } finally {
+      update(id, () => ({ done: true }));
       setBusy(false);
+    }
+  }
+
+  // Enter asks, Shift+Enter starts a new line.
+  function keys(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
     }
   }
 
@@ -73,39 +102,67 @@ export function Ask({ workspace, documents }: { workspace: string; documents: nu
   }
 
   return (
-    <div className="ask-layout">
-      <section aria-labelledby="ask-heading">
-        <h2 id="ask-heading">Ask a question</h2>
-        <form onSubmit={ask} className="stack">
-          <div className="field">
-            <label htmlFor="question">Your question</label>
-            <textarea
-              id="question"
-              className="input"
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              maxLength={1000}
-              aria-describedby="question-hint"
-              required
-            />
-            <span id="question-hint" className="hint">
-              Answers come only from the {documents === 1 ? "document" : `${documents} documents`} in this
-              workspace.
-            </span>
-          </div>
-          <button type="submit" className="button primary" aria-disabled={busy} disabled={busy}>
-            {busy ? "Answering..." : "Ask"}
+    <div className={turns.length ? "conversation" : "conversation empty"}>
+      {turns.length === 0 ? (
+        <div className="welcome">
+          <Mark size={40} />
+          <h2>What do you want to know?</h2>
+          <p>Ask in plain words. Every claim in the answer links to the passage it came from.</p>
+        </div>
+      ) : (
+        <div className="thread">
+          {turns.map((turn, index) => (
+            <article
+              key={turn.id}
+              className="turn"
+              ref={index === turns.length - 1 ? latest : undefined}
+              aria-label={`Question ${index + 1}`}
+            >
+              <p className="question">{turn.question}</p>
+              <div className="reply">
+                <span className="reply-mark">
+                  <Mark size={20} />
+                </span>
+                <div className="reply-body" aria-live="polite" aria-busy={!turn.done}>
+                  <Reply turn={turn} open={open} />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      <div className="composer-dock">
+        <Message error={error} />
+        <form onSubmit={ask} className="composer">
+          <label htmlFor="question" className="visually-hidden">
+            Your question
+          </label>
+          <textarea
+            id="question"
+            rows={1}
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={keys}
+            maxLength={1000}
+            placeholder={`Ask about ${name}`}
+            aria-describedby="question-hint"
+            required
+          />
+          <button
+            type="submit"
+            className="send"
+            aria-label={busy ? "Answering" : "Ask"}
+            aria-disabled={busy}
+            disabled={busy}
+          >
+            <Icon name="send" />
           </button>
         </form>
-        <Message error={error} />
-        <div aria-live="polite" aria-busy={busy}>
-          {outcome ? (
-            <Answer outcome={outcome} open={open} />
-          ) : (
-            streamed && <p className="answer">{streamed}</p>
-          )}
-        </div>
-      </section>
+        <p id="question-hint" className="hint composer-note">
+          Answers come only from the {documents === 1 ? "document" : `${documents} documents`} in this workspace, and
+          each question is answered on its own.
+        </p>
+      </div>
       <dialog ref={viewer} className="viewer" aria-labelledby="viewer-heading" onClose={() => setSource(null)}>
         {source && (
           <>
@@ -130,18 +187,38 @@ export function Ask({ workspace, documents }: { workspace: string; documents: nu
   );
 }
 
-function Answer({ outcome, open }: { outcome: Outcome; open: (citation: Citation, number: number) => void }) {
+function Reply({ turn, open }: { turn: Turn; open: Open }) {
+  if (turn.outcome) return <Answer outcome={turn.outcome} open={open} />;
+  return (
+    <>
+      {turn.text ? (
+        <p className="answer">{turn.text}</p>
+      ) : (
+        !turn.error &&
+        !turn.done && (
+          <p className="thinking">
+            <Icon name="search" />
+            Searching the documents
+          </p>
+        )
+      )}
+      <Message error={turn.error} />
+    </>
+  );
+}
+
+function Answer({ outcome, open }: { outcome: Outcome; open: Open }) {
   if (!outcome.covered) {
     return (
-      <div>
+      <>
         <p className="answer">The documents do not cover this.</p>
         {outcome.closest.length > 0 && (
           <>
-            <h3>Closest passages</h3>
-            <ul className="list">
+            <p className="sources-label">Closest passages</p>
+            <ul className="sources">
               {outcome.closest.map((citation, index) => (
                 <li key={citation.passage_id}>
-                  <button type="button" className="quiet" onClick={() => open(citation, index + 1)}>
+                  <button type="button" className="source" onClick={() => open(citation, index + 1)}>
                     {sourceName(citation, index + 1)}
                   </button>
                 </li>
@@ -149,13 +226,16 @@ function Answer({ outcome, open }: { outcome: Outcome; open: (citation: Citation
             </ul>
           </>
         )}
-      </div>
+      </>
     );
   }
+  const parts = segments(outcome.answer, outcome.citations);
+  const cited = new Map<number, Citation>();
+  for (const part of parts) if (part.kind !== "text") cited.set(part.number, part.citation);
   return (
-    <div>
+    <>
       <p className="answer">
-        {segments(outcome.answer, outcome.citations).map((part, index) =>
+        {parts.map((part, index) =>
           part.kind === "text" ? (
             part.text
           ) : (
@@ -171,11 +251,28 @@ function Answer({ outcome, open }: { outcome: Outcome; open: (citation: Citation
           ),
         )}
       </p>
+      {cited.size > 0 && (
+        <ul className="sources" aria-label="Sources">
+          {[...cited].map(([number, citation]) => (
+            <li key={number}>
+              <button
+                type="button"
+                className="source"
+                aria-label={`Open ${sourceName(citation, number)}`}
+                onClick={() => open(citation, number)}
+              >
+                <span className="source-number">{number}</span>
+                <span>{sourcePlace(citation)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {!outcome.verified && (
         <p className="muted" role="status">
           Some sentences in this answer have no citation. Check them against the sources before relying on them.
         </p>
       )}
-    </div>
+    </>
   );
 }

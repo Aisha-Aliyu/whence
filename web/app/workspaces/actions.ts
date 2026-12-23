@@ -26,7 +26,7 @@ export async function createWorkspace(_: FormState, form: FormData): Promise<For
   } catch (error) {
     return { error: api.messageFor(error) };
   }
-  revalidatePath("/workspaces");
+  revalidatePath("/workspaces", "layout");
   await setFlash("workspace-created");
   redirect(`/workspaces/${id}/documents`);
 }

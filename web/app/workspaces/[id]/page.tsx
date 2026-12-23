@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Ask } from "@/components/ask";
+import { Mark } from "@/components/icon";
 import { listDocuments, signedIn } from "@/lib/api";
 import { loadWorkspace, WorkspaceFrame } from "./workspace";
 
@@ -13,12 +14,16 @@ export default async function AskPage({ params }: { params: Promise<{ id: string
   return (
     <WorkspaceFrame workspace={workspace} current="ask">
       {ready === 0 ? (
-        <p>
-          Answers come only from this workspace&apos;s documents, and none is ready yet.{" "}
-          <Link href={`/workspaces/${workspace.id}/documents`}>Add a document</Link> to start asking.
-        </p>
+        <div className="welcome">
+          <Mark size={40} />
+          <h2>Add a document to start asking</h2>
+          <p>Answers come only from this workspace&apos;s documents, and none is ready yet.</p>
+          <Link href={`/workspaces/${workspace.id}/documents`} className="button primary">
+            Add a document
+          </Link>
+        </div>
       ) : (
-        <Ask workspace={workspace.id} documents={ready} />
+        <Ask workspace={workspace.id} name={workspace.name} documents={ready} />
       )}
     </WorkspaceFrame>
   );

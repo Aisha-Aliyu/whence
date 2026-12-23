@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { config } from "./config";
 import { accessToken } from "./supabase";
 
@@ -84,8 +85,8 @@ export function messageFor(error: unknown): string {
 
 const json = { "content-type": "application/json" };
 
-export const listWorkspaces = async (): Promise<Workspace[]> =>
-  (await api("/v1/workspaces")).json();
+// cache: the sidebar, the phone menu and the page share one fetch per request.
+export const listWorkspaces = cache(async (): Promise<Workspace[]> => (await api("/v1/workspaces")).json());
 
 export const getWorkspace = async (id: string): Promise<Workspace> =>
   (await api(`/v1/workspaces/${id}`)).json();

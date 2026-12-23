@@ -2,26 +2,49 @@
 
 Whence answers questions from your team's own documents and cites the passage behind every claim. When the documents do not contain the answer, it says so instead of guessing.
 
-Status: in development since November 2026. Not ready for use yet.
+Live demo: [whence-ochre.vercel.app](https://whence-ochre.vercel.app). The free API sleeps when nobody uses it, so the first visit can take up to a minute.
 
-## What it will do
+![A conversation in Whence: each answer cites the passage it came from](docs/screenshots/ask.png)
 
-- Answer questions about uploaded PDFs, Markdown and plain text files.
-- Attach a citation to every claim. Each citation opens the exact passage, with its page or section.
-- Show the closest passages and say plainly when the documents do not cover a question.
-- Keep each workspace's documents private to its members, enforced in the API and again in the database.
+## What it does
+
+- Answers questions about uploaded PDFs, Markdown and plain text files, streaming each answer as it is written.
+- Attaches a citation to every claim. Each citation opens the exact passage, with its page or section.
+- Says plainly when the documents do not cover a question, and shows the closest passages instead.
+- Keeps each workspace's documents private to its members, enforced in the API and again in the database.
+
+| | |
+| --- | --- |
+| ![The cited passage, opened from its citation](docs/screenshots/source.png) | ![A workspace's documents and their status](docs/screenshots/documents.png) |
+| ![The same conversation in dark mode](docs/screenshots/dark.png) | ![The home page](docs/screenshots/home.png) |
+
+<img src="docs/screenshots/phone.png" alt="The conversation on a phone" width="280">
+
+The screenshots come from a local run with a sample staff handbook.
 
 ## How it works
 
-A Next.js web app talks to a Python API built with FastAPI. The API runs a LangGraph agent that searches documents stored in Postgres with pgvector, using vector and keyword search together, and writes answers that cite their sources. Every service it uses runs on a free plan. Diagrams, data flow and trade-offs are in [docs/architecture.md](docs/architecture.md).
+A Next.js web app talks to a Python API built with FastAPI. The API runs a LangGraph agent that searches documents stored in Postgres with pgvector, using vector and keyword search together, and writes answers with Llama 3.3 70B on Cloudflare Workers AI that cite their sources. Supabase holds the database and runs sign-in. Every service runs on a free plan. Diagrams, data flow and trade-offs are in [docs/architecture.md](docs/architecture.md).
+
+## Quality and security
+
+- Tests: API tests against a real Postgres, web unit tests, and end-to-end tests that drive the real web app and API in a browser at widths from 280 to 2560 px, in light and dark mode. CI runs all of them on every pull request.
+- Security: row-level security in Postgres, role checks on the server, httpOnly session cookies, a strict Content Security Policy, and rate and size limits. The threat model and an OWASP Top 10 review are in [docs/security-review.md](docs/security-review.md).
+- Evaluation: twelve questions in [api/evals](api/evals) check whether the right passage is found, whether the answer is correct or rightly refused, and whether every sentence is cited, against the targets in the [product spec](docs/product-spec.md).
 
 ## Docs
 
 - [Product spec](docs/product-spec.md): the problem, the users, the scope and the quality targets
 - [Architecture](docs/architecture.md): components, data flow, the security model and the decisions behind them
+- [Security review](docs/security-review.md): the threat model and the OWASP Top 10
+- [Design system](docs/design-system.md): colors, type, components and screens
 - [Engineering concepts](docs/engineering-concepts.md): how Whence deals with rate limits, retries, backups and other production concerns
 - [Roadmap](docs/roadmap.md): the build plan, day by day
 - [How we work](docs/workflow.md): branches, reviews and the definition of done
+
+## Deploy
+
+The API runs on Render's free plan, built from `api/Dockerfile` as [render.yaml](render.yaml) describes. The web app runs on Vercel's Hobby plan with `web/` as its root directory, and Supabase's free plan holds the database and runs sign-in. Free servers sleep when idle, so the first visit after a quiet spell can take up to a minute.
 
 ## Develop
 
@@ -32,10 +55,6 @@ The dev container in `.devcontainer/` provides Python 3.14 with uv, Node 24, Doc
 The API lives in `api/`. Its tests need a Postgres database they can wipe. In a codespace, start one with `docker run -d --name whence-db -p 5432:5432 -e POSTGRES_USER=whence_test -e POSTGRES_PASSWORD=whence_test -e POSTGRES_DB=whence_test pgvector/pgvector:pg17`, then run the commands in [CLAUDE.md](CLAUDE.md) under Commands.
 
 Codespaces is free within GitHub Free's monthly allowance of 120 core hours, which is 60 hours on the 2-core machine this container uses, and 15 GB-month of storage ([pricing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)). On an account with no payment method, GitHub blocks Codespaces when the allowance runs out instead of charging. Stop the codespace when you finish: open github.com/codespaces, tap the three dots next to it, then Stop codespace. A stopped codespace still uses storage, so delete it from the same menu when you no longer need it.
-
-## Deploy
-
-The API runs on Render's free plan, built from `api/Dockerfile` as [render.yaml](render.yaml) describes. The web app runs on Vercel's Hobby plan with `web/` as its root directory, and Supabase's free plan holds the database and runs sign-in. Free servers sleep when idle, so the first visit after a quiet spell can take up to a minute.
 
 ## Security
 

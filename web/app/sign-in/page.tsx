@@ -18,13 +18,16 @@ export default async function SignInPage({
     <>
       <WakeServer />
       <SiteHeader />
-      <main id="main" className="page narrow">
-        <h1>Sign in</h1>
-        {link === "expired" && (
-          <Message error="That link has expired or was already used. Sign in, or create your account again." />
-        )}
-        <AuthForm action={signIn} mode="sign-in" next={safePath(next)} />
-        <p className="muted">
+      <main id="main" className="auth">
+        <div className="auth-card">
+          <h1>Sign in</h1>
+          <p className="muted">Pick up where you left off with your team&apos;s documents.</p>
+          {link === "expired" && (
+            <Message error="That link has expired or was already used. Sign in, or create your account again." />
+          )}
+          <AuthForm action={signIn} mode="sign-in" next={safePath(next)} />
+        </div>
+        <p className="auth-foot muted">
           No account yet? <Link href="/sign-up">Create one</Link>.
         </p>
       </main>

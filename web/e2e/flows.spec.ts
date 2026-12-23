@@ -73,8 +73,10 @@ test("a new user uploads a document, asks, reads the source and signs out", asyn
 
   await page.getByLabel("Your question").fill("What is the office Wi-Fi password?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByText("The documents do not cover this.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Source 1, handbook\.md/ })).toBeVisible();
+  // Each question gets its own turn in the conversation.
+  const second = page.getByRole("article", { name: "Question 2" });
+  await expect(second.getByText("The documents do not cover this.")).toBeVisible();
+  await expect(second.getByRole("button", { name: /^Source 1, handbook\.md/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/localhost:3100\/$/);
@@ -96,6 +98,19 @@ test("nobody can open another team's workspace", async ({ page, browser }) => {
     await expect(intruder.getByText("handbook.md")).toHaveCount(0);
   }
   await other.close();
+});
+
+test("on a phone, the menu lists the workspaces and closes after a choice", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signUp(page);
+  const workspace = new URL(await createWorkspace(page)).pathname;
+  await page.goto("/workspaces");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.locator("#menu");
+  await expect(menu).toBeVisible();
+  await menu.getByRole("link", { name: "E2E team" }).click();
+  await expect(page).toHaveURL(new RegExp(`${workspace}$`));
+  await expect(menu).toBeHidden();
 });
 
 test("a file of the wrong type gets a clear error", async ({ page }) => {

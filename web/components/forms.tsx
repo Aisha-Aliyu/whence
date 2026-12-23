@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/auth/actions";
 import { Message } from "./chrome";
+import { Icon } from "./icon";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 
@@ -58,7 +59,7 @@ export function AuthForm({ action, mode, next }: { action: Action; mode: "sign-i
 export function CreateWorkspaceForm({ action }: { action: Action }) {
   const [state, formAction] = useActionState(action, {});
   return (
-    <form action={formAction} className="panel narrow">
+    <form action={formAction} className="card-form">
       <div className="field">
         <label htmlFor="name">New workspace name</label>
         <input id="name" name="name" className="input" maxLength={100} required />
@@ -72,23 +73,28 @@ export function CreateWorkspaceForm({ action }: { action: Action }) {
 export function UploadForm({ action, workspace }: { action: Action; workspace: string }) {
   const [state, formAction] = useActionState(action, {});
   return (
-    <form action={formAction} className="panel">
+    <form action={formAction} className="upload">
       <input type="hidden" name="workspace" value={workspace} />
-      <div className="field">
-        <label htmlFor="file">Add a document</label>
-        <input
-          id="file"
-          name="file"
-          type="file"
-          className="input"
-          accept=".pdf,.md,.markdown,.txt"
-          aria-describedby="file-hint"
-          required
-        />
-        <span id="file-hint" className="hint">
-          PDF, Markdown or plain text, up to 4 MB.
+      <div className="upload-head">
+        <span className="tile">
+          <Icon name="upload" />
         </span>
+        <div>
+          <label htmlFor="file">Add a document</label>
+          <span id="file-hint" className="hint">
+            PDF, Markdown or plain text, up to 4 MB.
+          </span>
+        </div>
       </div>
+      <input
+        id="file"
+        name="file"
+        type="file"
+        className="file"
+        accept=".pdf,.md,.markdown,.txt"
+        aria-describedby="file-hint"
+        required
+      />
       <FormMessage state={state} />
       <Submit>Upload</Submit>
     </form>
@@ -124,6 +130,7 @@ export function DeleteForm({
         </div>
       ) : (
         <button type="button" className="button" onClick={() => setAsking(true)} aria-label={label}>
+          <Icon name="trash" />
           Delete
         </button>
       )}

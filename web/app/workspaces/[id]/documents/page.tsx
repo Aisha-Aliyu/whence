@@ -28,13 +28,19 @@ function Status({ status }: { status: DocumentRow["status"] }) {
       </span>
     );
   }
-  return <span className="status">Processing</span>;
+  return (
+    <span className="status">
+      <Icon name="clock" />
+      Processing
+    </span>
+  );
 }
 
 function details(document: DocumentRow): string {
   const size = `${Math.max(1, Math.round(document.size_bytes / 1000))} KB`;
   const pages = document.pages ? `, ${document.pages} pages` : "";
-  return `${KINDS[document.kind]}, ${size}${pages}, ${document.passages} passages`;
+  const passages = document.passages === 1 ? "1 passage" : `${document.passages} passages`;
+  return `${KINDS[document.kind]}, ${size}${pages}, ${passages}`;
 }
 
 export default async function DocumentsPage({
@@ -50,36 +56,47 @@ export default async function DocumentsPage({
     <WorkspaceFrame workspace={workspace} current="documents">
       <Message notice={flash} />
       {processing && <Refresh />}
-      {documents.length === 0 ? (
-        <p>No documents yet. Answers come only from documents added here.</p>
-      ) : (
-        <ul className="list">
-          {documents.map((document) => (
-            <li key={document.id}>
-              <div>
-                <h3>{document.name}</h3>
-                <p className="details">{details(document)}</p>
-                <Status status={document.status} />
-              </div>
-              {canEdit && (
-                <DeleteForm
-                  action={deleteDocument}
-                  fields={{ workspace: workspace.id, document: document.id }}
-                  label={`Delete ${document.name}`}
-                  what={document.name}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
       {canEdit ? (
         <UploadForm action={uploadDocument} workspace={workspace.id} />
       ) : (
         <p className="muted">Only owners and admins can add or delete documents.</p>
       )}
+      <div className="section-head">
+        <h2>Documents</h2>
+        <span className="muted">{documents.length === 1 ? "1 file" : `${documents.length} files`}</span>
+      </div>
+      {documents.length === 0 ? (
+        <p className="empty-list">No documents yet. Answers come only from documents added here.</p>
+      ) : (
+        <ul className="docs">
+          {documents.map((document) => (
+            <li key={document.id} className="doc">
+              <span className="tile">
+                <Icon name="document" />
+              </span>
+              <div>
+                <h3>{document.name}</h3>
+                <p className="doc-meta">
+                  <span>{details(document)}</span>
+                  <Status status={document.status} />
+                </p>
+              </div>
+              {canEdit && (
+                <div className="doc-actions">
+                  <DeleteForm
+                    action={deleteDocument}
+                    fields={{ workspace: workspace.id, document: document.id }}
+                    label={`Delete ${document.name}`}
+                    what={document.name}
+                  />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       {workspace.role === "owner" && (
-        <section aria-labelledby="danger">
+        <section className="danger-zone" aria-labelledby="danger">
           <h2 id="danger">Delete this workspace</h2>
           <p>This deletes every document in it. It cannot be undone.</p>
           <DeleteForm
