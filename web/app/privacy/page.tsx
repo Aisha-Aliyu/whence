@@ -44,8 +44,9 @@ export default function PrivacyPage() {
 
         <h2>Deleting your data</h2>
         <p>
-          Delete a document and its passages are gone at once. A workspace owner can delete the whole workspace. To
-          delete your account, open an issue on the project&apos;s GitHub page.
+          Delete a document and its file and passages are removed from storage at once, so no new answer can use
+          them. An answer already on someone&apos;s screen stays there until they reload the page. A workspace owner
+          can delete the whole workspace. To delete your account, open an issue on the project&apos;s GitHub page.
         </p>
 
         <h2>What not to upload</h2>

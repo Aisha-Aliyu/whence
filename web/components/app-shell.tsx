@@ -3,6 +3,7 @@ import { type ReactNode, Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { ApiError, listWorkspaces, signedIn } from "@/lib/api";
 import { Logo } from "./chrome";
+import { Drawer } from "./drawer";
 import { Icon } from "./icon";
 import { SignOutButton } from "./sign-out";
 import { WorkspaceLinks } from "./workspace-links";
@@ -61,7 +62,7 @@ function Navigation({ inMenu }: { inMenu: boolean }) {
 /**
  * The signed-in frame: the workspace list in a sidebar from 1024px, and behind
  * a menu button below that. The menu is a popover, so the browser handles
- * opening, Escape and closing on a tap outside, with no script of ours.
+ * opening, Escape and closing on a tap outside.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -76,9 +77,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
           <Logo href="/workspaces" />
         </header>
-        <div id="menu" popover="auto" className="drawer">
+        <Drawer>
           <Navigation inMenu />
-        </div>
+        </Drawer>
         {children}
       </div>
     </div>

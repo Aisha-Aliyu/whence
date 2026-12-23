@@ -431,6 +431,8 @@ form + p {
 
 .side-list {
   display: grid;
+  /* Without a zero minimum, a long name widens the column instead of ending in "...". */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   margin: 0;
   padding: 0;
@@ -498,6 +500,7 @@ form + p {
 }
 
 .drawer {
+  display: none;
   inset: 0 auto 0 0;
   width: min(var(--sidebar-width), 85vw);
   height: 100dvh;
@@ -510,6 +513,11 @@ form + p {
   color: var(--color-text);
   box-shadow: var(--shadow-overlay);
   overflow-y: auto;
+}
+
+/* A rule of its own: browsers without popovers drop it, so the menu stays hidden there. */
+.drawer:popover-open {
+  display: block;
 }
 
 .drawer::backdrop {

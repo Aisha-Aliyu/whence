@@ -13,8 +13,8 @@ export default function HomePage() {
           <div>
             <h1>Ask your team&apos;s documents. Check every answer against its sources.</h1>
             <p className="lead">
-              Upload your handbooks, policies and notes, then ask in plain words. Every sentence in the answer links to
-              the passage it came from, and an answer with an uncited sentence says so.
+              Upload your handbooks, policies and notes, then ask in plain words. Each citation in the answer opens the
+              passage it came from, and an answer with an uncited sentence says so.
             </p>
             <div className="actions">
               <Link href="/sign-up" className="button primary">

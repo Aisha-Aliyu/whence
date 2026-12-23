@@ -107,7 +107,7 @@ export function Ask({ workspace, name, documents }: { workspace: string; name: s
         <div className="welcome">
           <Mark size={40} />
           <h2>What do you want to know?</h2>
-          <p>Ask in plain words. Every claim in the answer links to the passage it came from.</p>
+          <p>Ask in plain words. Each citation in the answer opens the passage it came from.</p>
         </div>
       ) : (
         <div className="thread">

@@ -1,6 +1,6 @@
 # Whence
 
-Whence answers questions from your team's own documents and cites the passage behind every claim. When the documents do not contain the answer, it says so instead of guessing.
+Whence answers questions from your team's own documents, with citations that open the exact passages it used. When the documents do not contain the answer, it says so instead of guessing.
 
 Live demo: [whence-ochre.vercel.app](https://whence-ochre.vercel.app). The free API sleeps when nobody uses it, so the first visit can take up to a minute.
 
@@ -9,7 +9,7 @@ Live demo: [whence-ochre.vercel.app](https://whence-ochre.vercel.app). The free 
 ## What it does
 
 - Answers questions about uploaded PDFs, Markdown and plain text files, streaming each answer as it is written.
-- Attaches a citation to every claim. Each citation opens the exact passage, with its page or section.
+- Asks the model to cite a passage for every sentence, checks that it did, and flags any sentence without one. Each citation opens the exact passage, with its page or section.
 - Says plainly when the documents do not cover a question, and shows the closest passages instead.
 - Keeps each workspace's documents private to its members, enforced in the API and again in the database.
 
