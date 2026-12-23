@@ -45,6 +45,32 @@ jobs:
       - run: uv run mypy .
       - run: uv run pytest
 
+  web:
+    name: Web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use Node 22 or newer
+        run: |
+          if [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
+            ls -d /opt/hostedtoolcache/node/22.*/x64/bin | sort -V | tail -1 >> "$GITHUB_PATH"
+          fi
+      - run: node --version
+      - run: npm install --global pnpm@10.28.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
   hooks:
     name: Claude Code hooks
     runs-on: ubuntu-24.04
