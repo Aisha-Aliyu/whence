@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { AppHeader } from "@/components/chrome";
 import { ApiError, getWorkspace, signedIn, type Workspace } from "@/lib/api";
 import { Id } from "@/lib/schemas";
 
@@ -27,9 +26,8 @@ export function WorkspaceFrame({
 }) {
   const base = `/workspaces/${workspace.id}`;
   return (
-    <>
-      <AppHeader />
-      <main id="main" className="page">
+    <main id="main" className="app-page">
+      <div className="ws-head">
         <h1>{workspace.name}</h1>
         <nav className="tabs" aria-label="Workspace">
           <Link href={base} aria-current={current === "ask" ? "page" : undefined}>
@@ -39,8 +37,8 @@ export function WorkspaceFrame({
             Documents
           </Link>
         </nav>
-        {children}
-      </main>
-    </>
+      </div>
+      {children}
+    </main>
   );
 }

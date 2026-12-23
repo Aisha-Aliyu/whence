@@ -17,8 +17,8 @@ async function signUp(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/workspaces$/);
 }
 
-async function createWorkspace(page: Page): Promise<string> {
-  await page.getByLabel("New workspace name").fill("E2E team");
+async function createWorkspace(page: Page, name = "E2E team"): Promise<string> {
+  await page.getByLabel("New workspace name").fill(name);
   await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Workspace created" })).toBeVisible();
   return page.url().replace(/\/documents$/, "");
@@ -73,8 +73,10 @@ test("a new user uploads a document, asks, reads the source and signs out", asyn
 
   await page.getByLabel("Your question").fill("What is the office Wi-Fi password?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByText("The documents do not cover this.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Source 1, handbook\.md/ })).toBeVisible();
+  // Each question gets its own turn in the conversation.
+  const second = page.getByRole("article", { name: "Question 2" });
+  await expect(second.getByText("The documents do not cover this.")).toBeVisible();
+  await expect(second.getByRole("button", { name: /^Source 1, handbook\.md/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/localhost:3100\/$/);
@@ -96,6 +98,26 @@ test("nobody can open another team's workspace", async ({ page, browser }) => {
     await expect(intruder.getByText("handbook.md")).toHaveCount(0);
   }
   await other.close();
+});
+
+test("on a phone, the menu lists the workspaces and closes after a choice", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signUp(page);
+  const workspace = new URL(await createWorkspace(page)).pathname;
+  await page.goto("/workspaces");
+  const menu = page.locator("#menu");
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(menu).toBeVisible();
+  await menu.getByRole("link", { name: "E2E team" }).click();
+  await expect(page).toHaveURL(new RegExp(`${workspace}$`));
+  await expect(menu).toBeHidden();
+  // Choosing the page that is already open changes no URL, and still closes the menu.
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(menu).toBeVisible();
+  await menu.getByRole("link", { name: "E2E team" }).click();
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`${workspace}$`));
 });
 
 test("a file of the wrong type gets a clear error", async ({ page }) => {
@@ -135,6 +157,13 @@ async function checkLayout(page: Page, paths: string[]): Promise<void> {
         expect(new URL(page.url()).pathname, `${path} was redirected`).toBe(path);
         const sideways = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         expect(sideways, `${path} at ${width}px in ${scheme} mode`).toBe(false);
+        // Nor any panel inside it, such as the sidebar.
+        const panels = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>("body *")]
+            .filter((el) => el.scrollWidth > el.clientWidth && /auto|scroll/.test(getComputedStyle(el).overflowX))
+            .map((el) => el.className || el.tagName),
+        );
+        expect(panels, `panels on ${path} at ${width}px in ${scheme} mode`).toEqual([]);
       }
     }
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(background);
@@ -144,7 +173,9 @@ async function checkLayout(page: Page, paths: string[]): Promise<void> {
 test("no page scrolls sideways from 280 to 2560 px, in light and dark mode", async ({ page }) => {
   await checkLayout(page, ["/", "/sign-in", "/sign-up", "/privacy", "/terms", "/nope"]);
   await signUp(page);
-  const workspace = new URL(await createWorkspace(page)).pathname;
+  // A name near the 100-character limit, to show that long names end in "..." in the sidebar.
+  const name = "Finance, operations and people team for the northern region offices and warehouses";
+  const workspace = new URL(await createWorkspace(page, name)).pathname;
   await uploadHandbook(page);
   await checkLayout(page, ["/workspaces", workspace, `${workspace}/documents`]);
 });

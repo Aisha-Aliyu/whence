@@ -1,24 +1,12 @@
 import Link from "next/link";
-import { signOut } from "@/app/auth/actions";
-import { SignOutButton } from "./sign-out";
+import { Icon, Mark } from "./icon";
 
-/** Our own icons, from design/icons.svg. Decorative: the label sits next to it. */
-export function Icon({ name }: { name: string }) {
-  return (
-    <svg className="icon" aria-hidden="true" focusable="false">
-      <use href={`/icons.svg#${name}`} />
-    </svg>
-  );
-}
+export { Icon, Mark };
 
-/** The mark: two brackets around a dot, a citation around its source. */
-export function Logo() {
+export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href="/" className="logo">
-      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
-        <path d="M12 7H8v18h4M20 7h4v18h-4" fill="none" stroke="currentColor" strokeWidth="3" />
-        <circle className="logo-dot" cx="16" cy="16" r="3" />
-      </svg>
+    <Link href={href} className="logo">
+      <Mark />
       Whence
     </Link>
   );
@@ -29,24 +17,12 @@ export function SiteHeader() {
     <header className="header">
       <Logo />
       <nav className="nav" aria-label="Account">
-        <Link href="/sign-in">Sign in</Link>
+        <Link href="/sign-in" className="nav-link">
+          Sign in
+        </Link>
         <Link href="/sign-up" className="button">
           Create an account
         </Link>
-      </nav>
-    </header>
-  );
-}
-
-export function AppHeader() {
-  return (
-    <header className="header">
-      <Logo />
-      <nav className="nav" aria-label="Main">
-        <Link href="/workspaces">Workspaces</Link>
-        <form action={signOut}>
-          <SignOutButton />
-        </form>
       </nav>
     </header>
   );

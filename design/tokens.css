@@ -60,6 +60,8 @@
   --target-min: 44px; /* smallest tap target where the layout allows */
   --icon-size: 1.5rem;
   --content-max: 1440px; /* content stops widening here */
+  --content-narrow: 48rem; /* the conversation and app pages */
+  --sidebar-width: 16rem; /* the workspace list, from 1024px */
 
   /* Motion: state changes only */
   --duration-fast: 150ms;

@@ -12,14 +12,16 @@ export default function SignUpPage() {
     <>
       <WakeServer />
       <SiteHeader />
-      <main id="main" className="page narrow">
-        <h1>Create an account</h1>
-        <p>
-          Use any email address you can open. By creating an account you agree to the{" "}
-          <Link href="/terms">terms</Link> and the <Link href="/privacy">privacy notice</Link>.
-        </p>
-        <AuthForm action={signUp} mode="sign-up" />
-        <p className="muted">
+      <main id="main" className="auth">
+        <div className="auth-card">
+          <h1>Create an account</h1>
+          <p className="muted">
+            Use any email address you can open. By creating an account you agree to the{" "}
+            <Link href="/terms">terms</Link> and the <Link href="/privacy">privacy notice</Link>.
+          </p>
+          <AuthForm action={signUp} mode="sign-up" />
+        </div>
+        <p className="auth-foot muted">
           Have an account? <Link href="/sign-in">Sign in</Link>.
         </p>
       </main>

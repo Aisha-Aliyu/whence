@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: { default: "Whence", template: "%s | Whence" },
-  description: "Answers from your team's documents, with the passage behind every claim.",
+  description: "Answers from your team's documents, with citations that open the exact passage.",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

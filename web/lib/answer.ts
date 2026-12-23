@@ -42,9 +42,13 @@ export function segments(answer: string, citations: Citation[]): Segment[] {
 }
 
 /** What a citation chip says to a screen reader, such as "Source 1, policy.pdf, page 4". */
-export function sourceName(citation: Citation, number: number): string {
+export function sourcePlace(citation: Citation): string {
   const where = [citation.document];
   if (citation.page) where.push(`page ${citation.page}`);
   if (citation.section) where.push(citation.section);
-  return `Source ${number}, ${where.join(", ")}`;
+  return where.join(", ");
+}
+
+export function sourceName(citation: Citation, number: number): string {
+  return `Source ${number}, ${sourcePlace(citation)}`;
 }
