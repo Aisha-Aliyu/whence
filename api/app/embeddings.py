@@ -12,7 +12,7 @@ from typing import Protocol
 
 import httpx
 
-from app.workers_ai import WorkersAI, WorkersAIError
+from app.workers_ai import CLOUDFLARE_API, WorkersAI, WorkersAIError
 
 log = logging.getLogger(__name__)
 
@@ -41,6 +41,7 @@ class CloudflareEmbedder:
         account_id: str,
         api_token: str,
         *,
+        base_url: str = CLOUDFLARE_API,
         timeout: float = 15.0,
         attempts: int = 4,
         transport: httpx.BaseTransport | None = None,
@@ -49,6 +50,7 @@ class CloudflareEmbedder:
         self.ai = WorkersAI(
             account_id,
             api_token,
+            base_url=base_url,
             timeout=timeout,
             attempts=attempts,
             transport=transport,

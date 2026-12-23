@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 from psycopg import Connection
 from psycopg.rows import DictRow
 from pydantic import BaseModel, ConfigDict, Field
@@ -22,10 +22,18 @@ Role = Literal["owner", "admin", "member"]
 
 router = APIRouter(prefix="/v1/workspaces", tags=["workspaces"])
 
-SELECT_MINE = """
+LIST_MINE = """
     SELECT w.id, w.name, w.created_at, m.role
     FROM whence.workspaces w
     JOIN whence.memberships m ON m.workspace_id = w.id AND m.user_id = %(user)s
+    ORDER BY w.created_at
+"""
+
+FIND_MINE = """
+    SELECT w.id, w.name, w.created_at, m.role
+    FROM whence.workspaces w
+    JOIN whence.memberships m ON m.workspace_id = w.id AND m.user_id = %(user)s
+    WHERE w.id = %(id)s
 """
 
 
@@ -43,7 +51,10 @@ class Workspace(BaseModel):
 
 
 @router.post("", status_code=201)
-def create_workspace(body: WorkspaceIn, user: CurrentUser, pool: DbPool) -> Workspace:
+def create_workspace(
+    body: WorkspaceIn, request: Request, user: CurrentUser, pool: DbPool
+) -> Workspace:
+    request.app.state.workspace_limiter.hit(str(user))
     with as_user(pool, user) as conn:
         row = conn.execute(
             "INSERT INTO whence.workspaces (name, created_by) VALUES (%s, %s)"
@@ -62,7 +73,7 @@ def create_workspace(body: WorkspaceIn, user: CurrentUser, pool: DbPool) -> Work
 @router.get("")
 def list_workspaces(user: CurrentUser, pool: DbPool) -> list[Workspace]:
     with as_user(pool, user) as conn:
-        rows = conn.execute(SELECT_MINE + " ORDER BY w.created_at", {"user": user})
+        rows = conn.execute(LIST_MINE, {"user": user})
         return [Workspace(**row) for row in rows]
 
 
@@ -99,9 +110,7 @@ def delete_workspace(workspace_id: UUID, user: CurrentUser, pool: DbPool) -> Res
 
 
 def find(conn: Connection[DictRow], workspace_id: UUID, user: UUID) -> Workspace:
-    row = conn.execute(
-        SELECT_MINE + " WHERE w.id = %(id)s", {"user": user, "id": workspace_id}
-    ).fetchone()
+    row = conn.execute(FIND_MINE, {"user": user, "id": workspace_id}).fetchone()
     if row is None:  # another team's workspace looks exactly like a missing one
         raise ApiError(404, "not_found", "Workspace not found.")
     return Workspace(**row)

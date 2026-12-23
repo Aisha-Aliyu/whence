@@ -15,6 +15,15 @@ log = logging.getLogger("whence.api")
 
 STATUS_CODES = {404: "not_found", 405: "method_not_allowed"}
 
+# Sent on every response. Guard adds them to responses from routes; errors carry
+# them too, because Starlette sends the 500 for an unexpected error from outside
+# the middleware, past Guard.
+SAFE_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+}
+
 
 class ApiError(Exception):
     def __init__(
@@ -34,7 +43,9 @@ def error_response(
 ) -> JSONResponse:
     extra = {"WWW-Authenticate": "Bearer"} if status == 401 else {}
     body = {"error": {"code": code, "message": message}}
-    return JSONResponse(body, status_code=status, headers=extra | (headers or {}))
+    return JSONResponse(
+        body, status_code=status, headers=SAFE_HEADERS | extra | (headers or {})
+    )
 
 
 def install(app: FastAPI) -> None:

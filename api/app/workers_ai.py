@@ -17,6 +17,7 @@ import httpx
 log = logging.getLogger(__name__)
 
 RETRY_STATUSES = {408, 429, 500, 502, 503, 504}
+CLOUDFLARE_API = "https://api.cloudflare.com/client/v4"
 
 
 class WorkersAIError(Exception):
@@ -29,6 +30,7 @@ class WorkersAI:
         account_id: str,
         api_token: str,
         *,
+        base_url: str = CLOUDFLARE_API,
         timeout: float = 15.0,
         attempts: int = 4,
         transport: httpx.BaseTransport | None = None,
@@ -38,7 +40,7 @@ class WorkersAI:
             raise ValueError("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.")
         self.attempts = max(1, attempts)
         self.sleep = sleep
-        url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/"
+        url = f"{base_url.rstrip('/')}/accounts/{account_id}/ai/run/"
         self.client = httpx.Client(
             base_url=url,
             headers={"Authorization": f"Bearer {api_token}"},
