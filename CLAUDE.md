@@ -22,6 +22,7 @@ Whence answers questions from a team's own documents and cites the exact passage
 - API tests, from `api/`: `TEST_DATABASE_URL=postgresql://user:password@localhost:5432/whence_test uv run pytest`. Tests that need Postgres are skipped without it, and they wipe that database, so never point it at real data.
 - Migrations, from `api/`: `DATABASE_URL=... uv run alembic upgrade head`
 - Run the API, from `api/`: `uv run uvicorn app.main:create_app --factory --reload`, with the variables in `api/.env.example` set
+- Build the API image, from `api/`: `docker build -t whence-api .`. Render builds the same Dockerfile, as `render.yaml` describes
 - Evaluation, from `api/`: `uv run python -m evals.run`, with the variables in `api/.env.example` set. It calls the real models and uses about 1,600 of the 10,000 free Neurons a day
 - Web setup, from `web/`: `pnpm install --frozen-lockfile` (pnpm 10.28). pnpm installs only versions at least 7 days old
 - Web lint, types and tests, from `web/`: `pnpm lint`, `pnpm typecheck` and `pnpm test`

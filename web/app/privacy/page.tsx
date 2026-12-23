@@ -28,6 +28,7 @@ export default function PrivacyPage() {
         <h2>Who processes it</h2>
         <ul>
           <li>Supabase stores the database and runs sign-in.</li>
+          <li>Render runs the API, the server that reads the database and asks Cloudflare for answers.</li>
           <li>
             Cloudflare Workers AI turns passages and questions into vectors and writes the answers. Cloudflare says
             it does not use this content to train models.

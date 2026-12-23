@@ -1,0 +1,22 @@
+# Render Blueprint for the Whence API. In the Render dashboard: New, Blueprint,
+# then this repository. Render asks for each sync: false value once, there.
+services:
+  - type: web
+    name: whence-api
+    runtime: docker
+    plan: free
+    # Next to the Supabase project. Render cannot change it after creation.
+    region: frankfurt
+    rootDir: api
+    healthCheckPath: /healthz
+    # Deploy a new commit on main only after its GitHub checks pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false

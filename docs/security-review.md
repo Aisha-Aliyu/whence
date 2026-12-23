@@ -58,4 +58,6 @@ Day 8 review of Whence: what it protects, from whom, where the trust boundaries 
 - Rate limit counts live in memory, per instance. Fine for one API instance; more would need shared storage.
 - Account deletion is by request, through GitHub. A self-service path needs the privileged database function described in the architecture.
 - A citation is checked for pointing at a real passage, not for whether the passage supports the sentence.
-- On deploy day: set Supabase's minimum password length to 8, allow only our callback URL, and keep API docs off.
+- Email addresses are not confirmed in the demo, because Supabase's built-in email only reaches the project's own team. Anyone can sign up with an address they do not own, but they only get an empty account of their own.
+- The API connects as the database owner and drops to `whence_app` in every transaction. A separate login role without owner rights would be stricter.
+- Deploy settings to keep: Supabase's minimum password length at 8, its Site URL set to the Vercel address, and `API_DOCS` unset on Render.

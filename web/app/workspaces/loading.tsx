@@ -4,6 +4,9 @@ export default function Loading() {
     <main id="main" className="page" aria-busy="true" aria-label="Loading">
       <div className="skeleton line narrow" />
       <div className="skeleton block" />
+      <p className="muted waking">
+        Still loading? The server sleeps when nobody uses it, so the first visit can take up to a minute.
+      </p>
     </main>
   );
 }

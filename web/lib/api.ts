@@ -38,7 +38,8 @@ export async function api(
 ): Promise<Response> {
   const token = await accessToken();
   if (!token) throw new ApiError(401, "signed_out", "Your session ended. Sign in again.");
-  const { timeoutMs = 15_000, ...rest } = init;
+  // Long enough for the API to wake: about a minute on Render's free plan.
+  const { timeoutMs = 70_000, ...rest } = init;
   let response: Response;
   try {
     response = await fetch(`${config().apiUrl}${path}`, {
@@ -48,7 +49,7 @@ export async function api(
       cache: "no-store",
     });
   } catch {
-    throw new ApiError(503, "unreachable", "Whence is not reachable right now. Try again in a minute.");
+    throw new ApiError(503, "unreachable", "Whence did not answer in time. The server may still be starting, so try again in a minute.");
   }
   if (!response.ok) throw await toError(response);
   return response;
@@ -109,7 +110,7 @@ export const uploadDocument = async (
       method: "POST",
       headers: { "content-type": "application/octet-stream" },
       body: bytes,
-      timeoutMs: 60_000,
+      timeoutMs: 120_000,
     })
   ).json();
 

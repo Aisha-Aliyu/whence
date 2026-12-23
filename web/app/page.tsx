@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/chrome";
+import { WakeServer } from "@/components/wake";
 
 export default function HomePage() {
   return (
     <>
+      <WakeServer />
       <SiteHeader />
       <main id="main" className="page">
         <section className="hero">

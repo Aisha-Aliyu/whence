@@ -6,6 +6,7 @@ import { RateLimiter } from "../lib/rate-limit.ts";
 import { safePath } from "../lib/safe-path.ts";
 import { Credentials, Question } from "../lib/schemas.ts";
 import { parseEvents } from "../lib/sse.ts";
+import { wake } from "../lib/wake.ts";
 
 describe("safePath", () => {
   it("keeps paths on this site", () => {
@@ -106,5 +107,41 @@ describe("citation labels", () => {
   it("reads [P01] as P1, the way the API does", () => {
     const parts = segments("Refunds take five days [P01].", [citation]);
     assert.deepEqual(parts[1], { kind: "cite", number: 1, citation });
+  });
+});
+
+describe("wake", () => {
+  const ok = async () => new Response(null, { status: 200 });
+
+  it("answers 204 when the API and its database reply", async () => {
+    const asked: string[] = [];
+    const send = (async (url: string) => {
+      asked.push(url);
+      return ok();
+    }) as unknown as typeof fetch;
+    assert.equal(await wake("https://api.example", null, send, new RateLimiter(5, 60_000)), 204);
+    assert.deepEqual(asked, ["https://api.example/readyz"]);
+  });
+
+  it("answers 503 when the API fails or cannot be reached", async () => {
+    const failing = (async () => new Response(null, { status: 503 })) as unknown as typeof fetch;
+    const down = (async () => {
+      throw new TypeError("fetch failed");
+    }) as unknown as typeof fetch;
+    const limiter = new RateLimiter(5, 60_000);
+    assert.equal(await wake("https://api.example", null, failing, limiter), 503);
+    assert.equal(await wake("https://api.example", null, down, limiter), 503);
+  });
+
+  it("refuses an address that calls too often, without calling the API", async () => {
+    let calls = 0;
+    const send = (async () => {
+      calls += 1;
+      return ok();
+    }) as unknown as typeof fetch;
+    const limiter = new RateLimiter(1, 60_000);
+    assert.equal(await wake("https://api.example", "1.2.3.4", send, limiter), 204);
+    assert.equal(await wake("https://api.example", "1.2.3.4", send, limiter), 429);
+    assert.equal(calls, 1);
   });
 });

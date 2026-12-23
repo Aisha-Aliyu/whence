@@ -36,7 +36,7 @@ export function Ask({ workspace, documents }: { workspace: string; documents: nu
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ question }),
-        signal: AbortSignal.timeout(100_000), // covers the whole stream, not only the start
+        signal: AbortSignal.timeout(160_000), // covers the whole stream, not only the start
       });
       if (!response.ok || !response.body) {
         const body = await response.json().catch(() => null);

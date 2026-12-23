@@ -6,7 +6,8 @@ export function config() {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   const apiUrl = process.env.API_URL;
-  const siteUrl = process.env.SITE_URL;
+  const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const siteUrl = process.env.SITE_URL ?? (vercelUrl ? `https://${vercelUrl}` : undefined);
   if (!supabaseUrl || !supabaseKey || !apiUrl || !siteUrl) {
     throw new Error(
       "Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, API_URL and SITE_URL (see .env.example).",

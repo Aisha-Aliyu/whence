@@ -61,7 +61,8 @@ export async function proxy(request: NextRequest) {
     signedIn = Boolean(data?.claims?.sub);
   }
 
-  const isPrivate = pathname.startsWith("/workspaces") || pathname.startsWith("/api/");
+  const isPrivate =
+    pathname.startsWith("/workspaces") || (pathname.startsWith("/api/") && pathname !== "/api/wake");
   if (isPrivate && !signedIn) {
     if (pathname.startsWith("/api/")) {
       return withCookies(

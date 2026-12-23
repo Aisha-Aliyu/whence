@@ -103,6 +103,6 @@ These numbers live in private product analytics. They never appear on the websit
 
 - Answer model: Llama 3.3 70B on Cloudflare Workers AI, chosen on Day 6 for its free quota and data terms. The evaluation set measures it on deploy day.
 - Embedding model: bge-small-en-v1.5 on Cloudflare Workers AI, chosen on Day 5 for its free plan and data terms. Recall gets measured on the Day 6 evaluation set.
-- API hosting: decided on Day 9 from cold-start tests on free plans.
+- API hosting: Render's free web service, decided on Day 9 for its long-running process. It sleeps when idle and takes about a minute to wake.
 - Domain: Whence launches on the web host's free subdomain, such as whence.vercel.app. A portfolio project does not need its own domain.
 - Upload limit: 10 MB per file, and 4.5 MB in practice while uploads pass through a Vercel-hosted web server.
