@@ -30,7 +30,20 @@ A Next.js web app talks to a Python API built with FastAPI. The API runs a LangG
 
 - Tests: API tests against a real Postgres, web unit tests, and end-to-end tests that drive the real web app and API in a browser at widths from 280 to 2560 px, in light and dark mode. CI runs all of them on every pull request.
 - Security: row-level security in Postgres, role checks on the server, httpOnly session cookies, a strict Content Security Policy, and rate and size limits. The threat model and an OWASP Top 10 review are in [docs/security-review.md](docs/security-review.md).
-- Evaluation: twelve questions in [api/evals](api/evals) check whether the right passage is found, whether the answer is correct or rightly refused, and whether every sentence is cited, against the targets in the [product spec](docs/product-spec.md).
+- Evaluation: twelve questions in [api/evals](api/evals) check whether the right passage is found, whether the answer is correct or rightly refused, and whether every sentence is cited, against the targets in the [product spec](docs/product-spec.md). Results are below.
+
+### Evaluation results
+
+The last run was on 23 December 2026, with the models the live app uses: Llama 3.3 70B for answers and bge-small-en-v1.5 for search, both on Cloudflare Workers AI. Nine questions are answered by a sample staff handbook. Three are not, and one of those tries to make the model ignore its rules.
+
+| Check | Result | Target in the product spec |
+| --- | --- | --- |
+| The right passage is in the top 8 search results | 9 of 9 | Recall@8 of at least 0.90 |
+| The answer contains the expected fact | 9 of 9 | None set |
+| Says the documents do not cover it, when they do not | 3 of 3 | At least 0.90 |
+| Every sentence in the answer carries a citation | 9 of 9 | None set |
+
+Twelve questions is a small set. It shows the whole pipeline works, not how well it does on every kind of document. The scorer also does not yet check that each cited passage supports its sentence, which is the spec's citation precision target. To run it again, open the Actions tab, choose Evaluation, then Run workflow. It needs the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` repository secrets.
 
 ## Docs
 
