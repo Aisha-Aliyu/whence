@@ -11,6 +11,7 @@ from app import ask, documents, errors, workspaces
 from app.auth import TokenVerifier
 from app.db import open_pool
 from app.embeddings import CloudflareEmbedder, Embedder
+from app.guard import Guard
 from app.llm import ChatModel, CloudflareChat
 from app.ratelimit import RateLimiter
 from app.settings import Settings
@@ -35,8 +36,11 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         account = config.cloudflare_account_id
         token = config.cloudflare_api_token.get_secret_value()
-        own_embedder = None if embedder else CloudflareEmbedder(account, token)
-        own_chat = None if chat else CloudflareChat(account, token)
+        base = config.cloudflare_api_base
+        own_embedder = (
+            None if embedder else CloudflareEmbedder(account, token, base_url=base)
+        )
+        own_chat = None if chat else CloudflareChat(account, token, base_url=base)
         app.state.embedder = embedder or own_embedder
         app.state.chat = chat or own_chat
         app.state.settings = config
@@ -44,6 +48,9 @@ def create_app(
             config.questions_per_hour, 3600, "questions"
         )
         app.state.upload_limiter = RateLimiter(config.uploads_per_hour, 3600, "uploads")
+        app.state.workspace_limiter = RateLimiter(
+            config.workspaces_per_hour, 3600, "new workspaces"
+        )
         app.state.pool = open_pool(
             config.database_url.get_secret_value(),
             config.db_pool_size,
@@ -58,7 +65,16 @@ def create_app(
                 client.close()
         app.state.pool.close()
 
-    app = FastAPI(title="Whence API", version="0.1.0", lifespan=lifespan)
+    docs = config.api_docs
+    app = FastAPI(
+        title="Whence API",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if docs else None,
+    )
+    app.add_middleware(Guard, max_json_bytes=config.max_json_bytes)
     errors.install(app)
     app.include_router(workspaces.router)
     app.include_router(documents.router)

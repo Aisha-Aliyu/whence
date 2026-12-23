@@ -25,6 +25,7 @@ Whence answers questions from a team's own documents and cites the exact passage
 - Evaluation, from `api/`: `uv run python -m evals.run`, with the variables in `api/.env.example` set. It calls the real models and uses about 1,600 of the 10,000 free Neurons a day
 - Web setup, from `web/`: `pnpm install --frozen-lockfile` (pnpm 10.28). pnpm installs only versions at least 7 days old
 - Web lint, types and tests, from `web/`: `pnpm lint`, `pnpm typecheck` and `pnpm test`
+- End-to-end tests, from `web/`: `E2E_DATABASE_URL=postgresql://user:password@localhost:5432/whence_test pnpm e2e`. They start local fakes of Supabase Auth and Workers AI, the API and the web app, and write to that database
 - Run the web app, from `web/`: `pnpm dev`, or `pnpm build` then `pnpm start`, with the variables in `web/.env.example` set
 - Independent review: ask Claude Code to "use the reviewer agent to review this branch" (`.claude/agents/reviewer.md`)
 
@@ -35,6 +36,7 @@ Every pull request that adds tooling also adds its commands to this section.
 - Never commit to `main`. Work on your branch and open a pull request.
 - Never force-push. Aisha may add commits to your branch on GitHub, so pull before you push.
 - Keep each pull request to one change. Aim for under 400 changed lines, not counting lockfiles.
+- Commits and pull requests carry Aisha's name only: no co-author trailers, session links or "generated with" footers.
 - Use Conventional Commit titles: `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `refactor:`, `test:`, `perf:`, `build:`.
 - Before you finish, run the linters, type checks and tests for every part you touched, and report the results.
 - In the pull request description, explain what changed, why, the trade-offs, how you tested it and how to roll it back. Write it so Aisha can explain the change in a job interview.
