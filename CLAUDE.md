@@ -25,7 +25,7 @@ Whence answers questions from a team's own documents and cites the exact passage
 - Evaluation, from `api/`: `uv run python -m evals.run`, with the variables in `api/.env.example` set. It calls the real models and uses about 1,600 of the 10,000 free Neurons a day
 - Web setup, from `web/`: `pnpm install --frozen-lockfile` (pnpm 10.28). pnpm installs only versions at least 7 days old
 - Web lint, types and tests, from `web/`: `pnpm lint`, `pnpm typecheck` and `pnpm test`
-- End-to-end tests, from `web/`: `E2E_DATABASE_URL=postgresql://user:password@localhost:5432/whence_test pnpm e2e`. They start local fakes of Supabase Auth and Workers AI, the API and the web app, and write to that database
+- End-to-end tests, from `web/`: `E2E_DATABASE_URL=postgresql://user:password@localhost:5432/whence_test pnpm e2e`. Install the browser once with `pnpm exec playwright install chromium`. The tests start local fakes of Supabase Auth and Workers AI, the API and the web app, and write to that database
 - Run the web app, from `web/`: `pnpm dev`, or `pnpm build` then `pnpm start`, with the variables in `web/.env.example` set
 - Independent review: ask Claude Code to "use the reviewer agent to review this branch" (`.claude/agents/reviewer.md`)
 
