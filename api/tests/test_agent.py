@@ -44,8 +44,8 @@ def test_an_answer_streams_and_its_citations_point_at_passages() -> None:
     pieces, outcome = run(HITS, chat)
     assert pieces == ["Refunds take ", "five days [P1]."]
     assert outcome.covered and outcome.verified
-    assert [(c.label, c.passage_id, c.page) for c in outcome.citations] == [
-        ("P1", HITS[0].id, 1)
+    assert [(c.label, c.passage_id, c.page, c.text) for c in outcome.citations] == [
+        ("P1", HITS[0].id, 1, "Refunds take five days.")
     ]
 
 

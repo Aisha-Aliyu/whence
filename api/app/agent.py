@@ -43,6 +43,7 @@ class Citation(BaseModel):
     document: str
     page: int | None
     section: str | None
+    text: str  # the passage itself, for the source viewer
 
 
 class Outcome(BaseModel):
@@ -163,4 +164,5 @@ def cite(number: int, hit: Hit) -> Citation:
         document=hit.document,
         page=hit.page,
         section=hit.section,
+        text=hit.text,
     )

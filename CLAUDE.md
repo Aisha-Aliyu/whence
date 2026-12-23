@@ -13,8 +13,6 @@ Whence answers questions from a team's own documents and cites the exact passage
 - Auth: Supabase Auth. Never build custom authentication.
 - Database and file storage: Supabase.
 
-`web/` does not exist yet. It arrives in its own pull request on Day 7, so do not create it early.
-
 ## Commands
 
 - Hook tests: `python3 -m unittest discover --start-directory .claude/hooks --verbose`
@@ -25,6 +23,9 @@ Whence answers questions from a team's own documents and cites the exact passage
 - Migrations, from `api/`: `DATABASE_URL=... uv run alembic upgrade head`
 - Run the API, from `api/`: `uv run uvicorn app.main:create_app --factory --reload`, with the variables in `api/.env.example` set
 - Evaluation, from `api/`: `uv run python -m evals.run`, with the variables in `api/.env.example` set. It calls the real models and uses about 1,600 of the 10,000 free Neurons a day
+- Web setup, from `web/`: `pnpm install --frozen-lockfile` (pnpm 10.28). pnpm installs only versions at least 7 days old
+- Web lint, types and tests, from `web/`: `pnpm lint`, `pnpm typecheck` and `pnpm test`
+- Run the web app, from `web/`: `pnpm dev`, or `pnpm build` then `pnpm start`, with the variables in `web/.env.example` set
 - Independent review: ask Claude Code to "use the reviewer agent to review this branch" (`.claude/agents/reviewer.md`)
 
 Every pull request that adds tooling also adds its commands to this section.
