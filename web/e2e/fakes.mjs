@@ -145,6 +145,8 @@ const server = createServer(async (request, response) => {
       response.writeHead(200, { "content-type": "text/event-stream" });
       for (let i = 0; i < answer.length; i += 12) {
         response.write(`data: ${JSON.stringify({ response: answer.slice(i, i + 12) })}\n\n`);
+        // Slow enough that the tests can see a half-written answer.
+        await new Promise((resolve) => setTimeout(resolve, 80));
       }
       response.end("data: [DONE]\n\n");
       return;

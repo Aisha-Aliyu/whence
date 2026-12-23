@@ -49,6 +49,11 @@ test("a new user uploads a document, asks, reads the source and signs out", asyn
   await page.getByRole("link", { name: "Ask", exact: true }).click();
   await page.getByLabel("Your question").fill("How many days of paid leave do full-time staff get?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
+  // The answer appears while it streams, before its sources arrive.
+  await page.waitForFunction(() => {
+    const answer = document.querySelector(".answer");
+    return Boolean(answer?.textContent) && !answer?.querySelector("button");
+  });
   const chip = page.getByRole("button", { name: /^Source 1, handbook\.md, Paid leave$/ });
   await expect(chip).toBeVisible();
   await expect(page.locator(".answer")).toContainText("25 days");
@@ -110,11 +115,7 @@ test("the keyboard starts at the skip link, with a visible focus ring", async ({
   await expect(page).toHaveURL(/#main$/);
 });
 
-test("no page scrolls sideways from 280 to 2560 px, in light and dark mode", async ({ page }) => {
-  await signUp(page);
-  const workspace = await createWorkspace(page);
-  await uploadHandbook(page);
-  const paths = ["/", "/sign-in", "/privacy", "/terms", "/nope", "/workspaces", workspace, `${workspace}/documents`];
+async function checkLayout(page: Page, paths: string[]): Promise<void> {
   for (const [scheme, background] of [
     ["light", "rgb(237, 237, 237)"],
     ["dark", "rgb(17, 20, 27)"],
@@ -124,10 +125,20 @@ test("no page scrolls sideways from 280 to 2560 px, in light and dark mode", asy
       await page.setViewportSize({ width, height: 900 });
       for (const path of paths) {
         await page.goto(path);
+        // A redirect would measure some other page instead.
+        expect(new URL(page.url()).pathname, `${path} was redirected`).toBe(path);
         const sideways = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         expect(sideways, `${path} at ${width}px in ${scheme} mode`).toBe(false);
       }
     }
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(background);
   }
+}
+
+test("no page scrolls sideways from 280 to 2560 px, in light and dark mode", async ({ page }) => {
+  await checkLayout(page, ["/", "/sign-in", "/sign-up", "/privacy", "/terms", "/nope"]);
+  await signUp(page);
+  const workspace = new URL(await createWorkspace(page)).pathname;
+  await uploadHandbook(page);
+  await checkLayout(page, ["/workspaces", workspace, `${workspace}/documents`]);
 });
