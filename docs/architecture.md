@@ -110,7 +110,7 @@ Privileged paths: a few jobs cannot run as one signed-in user. Each gets the nar
 
 Prompt injection: documents can contain text written to manipulate the model. Retrieved passages go into the prompt inside marked blocks, with instructions that their contents are data. The model has no tools that send messages, browse or write anything. Answers render as sanitized markdown with no images and no raw HTML, and links may only point to our own citation pages, so an injected instruction cannot smuggle data out through an image or link address. A set of deliberately poisoned test documents runs in CI.
 
-Content Security Policy: images load only from our own origin. Signed-in pages use script nonces, because they render per request anyway. Cached public pages use script hashes instead, because nonces would force every page to render per request.
+Content Security Policy: scripts, styles, fonts and images load only from our own origin, and every page carries a fresh script nonce set in `web/proxy.ts`, so an injected script cannot run. Nonces make every page render per request, which costs nothing noticeable at our traffic. Framing is refused, and forms may post only to our own origin.
 
 Uploads: an allowlist of types checked by content, a 10 MB limit enforced while the body arrives, a 500-page limit for PDFs, a cap on passages per document and a storage quota per workspace. Whence keeps only the extracted text, so there are no stored files to serve, scan or leak, and document text is only ever shown as plain text.
 

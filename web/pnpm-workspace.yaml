@@ -1,0 +1,4 @@
+# Supply-chain settings for the web app.
+# A version must be 7 days old before pnpm installs it, which gives the
+# registry time to pull a compromised release. Same rule as uv's exclude-newer.
+minimumReleaseAge: 10080
