@@ -29,11 +29,12 @@ export function segments(answer: string, citations: Citation[]): Segment[] {
   const byLabel = new Map(citations.map((citation) => [citation.label, citation]));
   const parts: Segment[] = [];
   let last = 0;
-  for (const match of answer.matchAll(/\[(P(\d+))\]/g)) {
+  for (const match of answer.matchAll(/\[P(\d+)\]/g)) {
     const before = answer.slice(last, match.index);
     if (before) parts.push({ kind: "text", text: before });
-    const citation = byLabel.get(match[1]);
-    if (citation) parts.push({ kind: "cite", number: Number(match[2]), citation });
+    const number = Number(match[1]); // [P01] is P1, as the API reads it
+    const citation = byLabel.get(`P${number}`);
+    if (citation) parts.push({ kind: "cite", number, citation });
     last = match.index + match[0].length;
   }
   if (last < answer.length) parts.push({ kind: "text", text: answer.slice(last) });

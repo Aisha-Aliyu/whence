@@ -36,6 +36,7 @@ export function Ask({ workspace, documents }: { workspace: string; documents: nu
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ question }),
+        signal: AbortSignal.timeout(100_000), // covers the whole stream, not only the start
       });
       if (!response.ok || !response.body) {
         const body = await response.json().catch(() => null);
@@ -44,6 +45,7 @@ export function Ask({ workspace, documents }: { workspace: string; documents: nu
       }
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
+      let finished = false;
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -53,8 +55,11 @@ export function Ask({ workspace, documents }: { workspace: string; documents: nu
           if (name === "token") setStreamed((text) => text + (data as { text: string }).text);
           if (name === "done") setOutcome(data as Outcome);
           if (name === "error") setError((data as { message: string }).message);
+          if (name === "done" || name === "error") finished = true;
         }
       }
+      // A stream that ends without its last event is an unfinished answer.
+      if (!finished) setError("The answer stopped before it finished. Do not rely on it, and try again.");
     } catch {
       setError("The connection dropped before the answer finished. Try again.");
     } finally {
@@ -115,7 +120,9 @@ export function Ask({ workspace, documents }: { workspace: string; documents: nu
                 <Icon name="close" />
               </button>
             </div>
-            <p className="passage">{source.citation.text}</p>
+            <p className="passage">
+              {source.citation.text || "This passage could not be loaded. Ask the question again to see it."}
+            </p>
           </>
         )}
       </dialog>

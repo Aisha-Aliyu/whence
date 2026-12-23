@@ -3,24 +3,21 @@ import Link from "next/link";
 import { AppHeader, Message } from "@/components/chrome";
 import { CreateWorkspaceForm } from "@/components/forms";
 import { listWorkspaces, signedIn } from "@/lib/api";
+import { readFlash } from "@/lib/flash";
 import { createWorkspace } from "./actions";
 
 export const metadata: Metadata = { title: "Workspaces" };
 
 const ROLES = { owner: "Owner", admin: "Admin", member: "Member" };
 
-export default async function WorkspacesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ deleted?: string }>;
-}) {
-  const [workspaces, { deleted }] = await Promise.all([signedIn(listWorkspaces()), searchParams]);
+export default async function WorkspacesPage() {
+  const [workspaces, flash] = await Promise.all([signedIn(listWorkspaces()), readFlash()]);
   return (
     <>
       <AppHeader />
       <main id="main" className="page">
         <h1>Workspaces</h1>
-        {deleted && <Message notice="Workspace deleted, with its documents." />}
+        <Message notice={flash} />
         {workspaces.length === 0 ? (
           <p>A workspace holds one team&apos;s documents. Create one to start.</p>
         ) : (

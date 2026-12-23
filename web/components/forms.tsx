@@ -7,6 +7,12 @@ import { Message } from "./chrome";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 
+/** The form's last result, hidden while it is busy, so an old error never sits next to a new attempt. */
+function FormMessage({ state }: { state: FormState }) {
+  const { pending } = useFormStatus();
+  return pending ? null : <Message error={state.error} notice={state.notice} />;
+}
+
 /** A button that stays labelled while its form is busy, and says so. */
 export function Submit({ children, className = "button primary" }: { children: string; className?: string }) {
   const { pending } = useFormStatus();
@@ -43,7 +49,7 @@ export function AuthForm({ action, mode, next }: { action: Action; mode: "sign-i
           At least 8 characters.
         </span>
       </div>
-      <Message error={state.error} notice={state.notice} />
+      <FormMessage state={state} />
       <Submit>{mode === "sign-in" ? "Sign in" : "Create account"}</Submit>
     </form>
   );
@@ -57,7 +63,7 @@ export function CreateWorkspaceForm({ action }: { action: Action }) {
         <label htmlFor="name">New workspace name</label>
         <input id="name" name="name" className="input" maxLength={100} required />
       </div>
-      <Message error={state.error} notice={state.notice} />
+      <FormMessage state={state} />
       <Submit>Create workspace</Submit>
     </form>
   );
@@ -83,7 +89,7 @@ export function UploadForm({ action, workspace }: { action: Action; workspace: s
           PDF, Markdown or plain text, up to 4 MB.
         </span>
       </div>
-      <Message error={state.error} notice={state.notice} />
+      <FormMessage state={state} />
       <Submit>Upload</Submit>
     </form>
   );
@@ -121,7 +127,7 @@ export function DeleteForm({
           Delete
         </button>
       )}
-      <Message error={state.error} notice={state.notice} />
+      <FormMessage state={state} />
     </form>
   );
 }

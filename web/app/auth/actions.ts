@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { config } from "@/lib/config";
+import { tooOften } from "@/lib/limits";
 import { safePath } from "@/lib/safe-path";
 import { Credentials } from "@/lib/schemas";
 import { supabase } from "@/lib/supabase";
@@ -16,6 +17,8 @@ function credentials(form: FormData) {
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
+  const limited = await tooOften("sign-in");
+  if (limited) return { error: limited };
   const parsed = credentials(form);
   if (!parsed.success) return { error: INVALID };
   const { error } = await (await supabase()).auth.signInWithPassword(parsed.data);
@@ -28,6 +31,8 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
 }
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
+  const limited = await tooOften("sign-in");
+  if (limited) return { error: limited };
   const parsed = credentials(form);
   if (!parsed.success) return { error: INVALID };
   const { data, error } = await (await supabase()).auth.signUp({
@@ -44,6 +49,8 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
 }
 
 export async function signOut(): Promise<void> {
-  await (await supabase()).auth.signOut();
+  // Local scope clears this browser's session cookies first, so the device is
+  // signed out even if the call that revokes the session at Supabase fails.
+  await (await supabase()).auth.signOut({ scope: "local" });
   redirect("/");
 }

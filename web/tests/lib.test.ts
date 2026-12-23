@@ -101,3 +101,10 @@ describe("schemas", () => {
     assert.equal(Credentials.safeParse({ email: "not-an-email", password: "long enough" }).success, false);
   });
 });
+
+describe("citation labels", () => {
+  it("reads [P01] as P1, the way the API does", () => {
+    const parts = segments("Refunds take five days [P01].", [citation]);
+    assert.deepEqual(parts[1], { kind: "cite", number: 1, citation });
+  });
+});

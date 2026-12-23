@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
+import { SignOutButton } from "./sign-out";
 
 /** Our own icons, from design/icons.svg. Decorative: the label sits next to it. */
 export function Icon({ name }: { name: string }) {
@@ -44,9 +45,7 @@ export function AppHeader() {
       <nav className="nav" aria-label="Main">
         <Link href="/workspaces">Workspaces</Link>
         <form action={signOut}>
-          <button type="submit" className="quiet">
-            Sign out
-          </button>
+          <SignOutButton />
         </form>
       </nav>
     </header>

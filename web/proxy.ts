@@ -1,25 +1,26 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { cookieOptions } from "./lib/config";
+import { cookieOptions, timedFetch } from "./lib/config";
 import { RateLimiter } from "./lib/rate-limit";
 
 /**
  * Runs before every page and API request:
- * 1. limits form posts per IP address (sign-in tightly, everything else at 100 an hour),
+ * 1. limits posts to /api/ per IP address (forms check their own limits),
  * 2. sets a Content-Security-Policy with a fresh nonce, so only our scripts run,
  * 3. refreshes the Supabase session cookies, and
  * 4. sends signed-out visitors of /workspaces to sign in.
  */
 
-const signInLimit = new RateLimiter(10, 15 * 60_000);
-const postLimit = new RateLimiter(100, 60 * 60_000);
+const apiLimit = new RateLimiter(100, 60 * 60_000);
 const AUTH_PAGES = ["/sign-in", "/sign-up"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (request.method === "POST") {
-    const ip = clientIp(request);
-    const wait = AUTH_PAGES.includes(pathname) ? signInLimit.hit(ip) : postLimit.hit(ip);
+  // Vercel's edge sets x-real-ip itself. Without it nothing is counted, so
+  // unrelated visitors never share one count.
+  const ip = request.headers.get("x-real-ip");
+  if (request.method === "POST" && pathname.startsWith("/api/") && ip) {
+    const wait = apiLimit.hit(ip);
     if (wait) {
       return NextResponse.json(
         { error: { code: "rate_limited", message: `Too many requests. Try again in ${wait} seconds.` } },
@@ -43,6 +44,7 @@ export async function proxy(request: NextRequest) {
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (url && key) {
     const client = createServerClient(url, key, {
+      global: { fetch: timedFetch },
       cookieOptions,
       cookies: {
         getAll: () => request.cookies.getAll(),
@@ -54,36 +56,38 @@ export async function proxy(request: NextRequest) {
       },
     });
     // Verifies the token's signature, and refreshes it when it has expired.
-    const { data } = await client.auth.getClaims();
+    // A timeout or an outage counts as signed out.
+    const { data } = await client.auth.getClaims().catch(() => ({ data: null }));
     signedIn = Boolean(data?.claims?.sub);
   }
 
   const isPrivate = pathname.startsWith("/workspaces") || pathname.startsWith("/api/");
   if (isPrivate && !signedIn) {
     if (pathname.startsWith("/api/")) {
-      return NextResponse.json(
-        { error: { code: "signed_out", message: "Your session ended. Sign in again." } },
-        { status: 401 },
+      return withCookies(
+        NextResponse.json(
+          { error: { code: "signed_out", message: "Your session ended. Sign in again." } },
+          { status: 401 },
+        ),
+        response,
       );
     }
     const target = new URL("/sign-in", request.url);
     target.searchParams.set("next", pathname);
-    return NextResponse.redirect(target);
+    return withCookies(NextResponse.redirect(target), response);
   }
   if (signedIn && AUTH_PAGES.includes(pathname) && request.method === "GET") {
-    return NextResponse.redirect(new URL("/workspaces", request.url));
+    return withCookies(NextResponse.redirect(new URL("/workspaces", request.url)), response);
   }
 
   response.headers.set("Content-Security-Policy", csp);
   return response;
 }
 
-function clientIp(request: NextRequest): string {
-  return (
-    request.headers.get("x-real-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
+/** Keeps refreshed or cleared session cookies on a response we return early. */
+function withCookies(early: NextResponse, from: NextResponse): NextResponse {
+  for (const cookie of from.cookies.getAll()) early.cookies.set(cookie);
+  return early;
 }
 
 function contentSecurityPolicy(nonce: string): string {

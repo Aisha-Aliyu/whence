@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { config, cookieOptions } from "./config";
+import { config, cookieOptions, timedFetch } from "./config";
 
 /**
  * Supabase Auth for server components, server actions and route handlers. There
@@ -10,6 +10,7 @@ export async function supabase() {
   const { supabaseUrl, supabaseKey } = config();
   const store = await cookies();
   return createServerClient(supabaseUrl, supabaseKey, {
+    global: { fetch: timedFetch },
     cookieOptions,
     cookies: {
       getAll: () => store.getAll(),

@@ -3,6 +3,7 @@ import { Icon, Message } from "@/components/chrome";
 import { DeleteForm, UploadForm } from "@/components/forms";
 import { Refresh } from "@/components/refresh";
 import { type DocumentRow, listDocuments, signedIn } from "@/lib/api";
+import { readFlash } from "@/lib/flash";
 import { deleteDocument, deleteWorkspace, uploadDocument } from "../../actions";
 import { loadWorkspace, WorkspaceFrame } from "../workspace";
 
@@ -38,22 +39,16 @@ function details(document: DocumentRow): string {
 
 export default async function DocumentsPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; deleted?: string }>;
 }) {
   const workspace = await loadWorkspace((await params).id);
-  const [documents, { created, deleted }] = await Promise.all([
-    signedIn(listDocuments(workspace.id)),
-    searchParams,
-  ]);
+  const [documents, flash] = await Promise.all([signedIn(listDocuments(workspace.id)), readFlash()]);
   const canEdit = workspace.role !== "member";
   const processing = documents.some((document) => document.status === "processing");
   return (
     <WorkspaceFrame workspace={workspace} current="documents">
-      {created && <Message notice="Workspace created. Add its first document." />}
-      {deleted && <Message notice="Document deleted. Answers no longer use it." />}
+      <Message notice={flash} />
       {processing && <Refresh />}
       {documents.length === 0 ? (
         <p>No documents yet. Answers come only from documents added here.</p>

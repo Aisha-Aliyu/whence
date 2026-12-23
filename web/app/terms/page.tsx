@@ -23,8 +23,8 @@ export default function TermsPage() {
 
         <h2>Answers</h2>
         <p>
-          Answers come from a language model and can be wrong. Each one cites its sources: read them before you rely
-          on an answer.
+          Answers come from a language model and can be wrong. Each one is meant to cite its sources: read them before
+          you rely on an answer.
         </p>
 
         <h2>Limits</h2>
