@@ -37,6 +37,7 @@ Every pull request that adds tooling also adds its commands to this section.
 - Never force-push. Aisha may add commits to your branch on GitHub, so pull before you push.
 - Keep each pull request to one change. Aim for under 400 changed lines, not counting lockfiles.
 - Commits and pull requests carry Aisha's name only: no co-author trailers, session links or "generated with" footers.
+- Commit as Aisha, unsigned: run `git config user.name "Aisha Aliyu"`, `git config user.email aysherhaleeyu1@gmail.com` and `git config commit.gpgsign false` in this repo before your first commit.
 - Use Conventional Commit titles: `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `refactor:`, `test:`, `perf:`, `build:`.
 - Before you finish, run the linters, type checks and tests for every part you touched, and report the results.
 - In the pull request description, explain what changed, why, the trade-offs, how you tested it and how to roll it back. Write it so Aisha can explain the change in a job interview.
