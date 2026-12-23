@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { signUp } from "@/app/auth/actions";
+import { SiteFooter, SiteHeader } from "@/components/chrome";
+import { AuthForm } from "@/components/forms";
+
+export const metadata: Metadata = { title: "Create an account" };
+
+export default function SignUpPage() {
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="page narrow">
+        <h1>Create an account</h1>
+        <p>
+          Use any email address you can open. By creating an account you agree to the{" "}
+          <Link href="/terms">terms</Link> and the <Link href="/privacy">privacy notice</Link>.
+        </p>
+        <AuthForm action={signUp} mode="sign-up" />
+        <p className="muted">
+          Have an account? <Link href="/sign-in">Sign in</Link>.
+        </p>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

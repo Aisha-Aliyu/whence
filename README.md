@@ -6,7 +6,7 @@ Status: in development since November 2026. Not ready for use yet.
 
 ## What it will do
 
-- Answer questions about uploaded PDFs, Word files, Markdown, plain text and HTML.
+- Answer questions about uploaded PDFs, Markdown and plain text files.
 - Attach a citation to every claim. Each citation opens the exact passage, with its page or section.
 - Show the closest passages and say plainly when the documents do not cover a question.
 - Keep each workspace's documents private to its members, enforced in the API and again in the database.
@@ -27,7 +27,7 @@ A Next.js web app talks to a Python API built with FastAPI. The API runs a LangG
 
 The repository opens in GitHub Codespaces with its tools installed. On the repository page, tap the green Code button, open the Codespaces tab and tap Create codespace on main. The first start takes a few minutes while the container builds.
 
-The dev container in `.devcontainer/` provides Python 3.14 with uv, Node 24, Docker and the GitHub CLI. pnpm arrives with the web app on Day 7.
+The dev container in `.devcontainer/` provides Python 3.14 with uv, Node 24, Docker and the GitHub CLI. The web app in `web/` uses pnpm: install it once with `npm install --global pnpm@10.28.0`.
 
 The API lives in `api/`. Its tests need a Postgres database they can wipe. In a codespace, start one with `docker run -d --name whence-db -p 5432:5432 -e POSTGRES_USER=whence_test -e POSTGRES_PASSWORD=whence_test -e POSTGRES_DB=whence_test pgvector/pgvector:pg17`, then run the commands in [CLAUDE.md](CLAUDE.md) under Commands.
 
