@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { type Citation, segments, sourceName } from "../lib/answer.ts";
+import { config } from "../lib/config.ts";
 import { RateLimiter } from "../lib/rate-limit.ts";
 import { safePath } from "../lib/safe-path.ts";
 import { Credentials, Question } from "../lib/schemas.ts";
@@ -143,5 +144,60 @@ describe("wake", () => {
     assert.equal(await wake("https://api.example", "1.2.3.4", send, limiter), 204);
     assert.equal(await wake("https://api.example", "1.2.3.4", send, limiter), 429);
     assert.equal(calls, 1);
+  });
+});
+
+describe("config", () => {
+  const keys = [
+    "SUPABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "API_URL",
+    "SITE_URL",
+    "VERCEL_ENV",
+    "VERCEL_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+  ];
+  const saved = new Map(keys.map((key) => [key, process.env[key]]));
+  const restore = () => {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  };
+
+  it("takes the site address from Vercel when SITE_URL is unset", () => {
+    try {
+      Object.assign(process.env, {
+        SUPABASE_URL: "https://x.supabase.co",
+        SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
+        API_URL: "https://api.example/",
+        VERCEL_PROJECT_PRODUCTION_URL: "whence.vercel.app",
+        VERCEL_URL: "whence-abc123.vercel.app",
+        VERCEL_ENV: "production",
+      });
+      delete process.env.SITE_URL;
+      assert.equal(config().siteUrl, "https://whence.vercel.app");
+      assert.equal(config().apiUrl, "https://api.example");
+      process.env.VERCEL_ENV = "preview";
+      assert.equal(config().siteUrl, "https://whence-abc123.vercel.app");
+    } finally {
+      restore();
+    }
+  });
+
+  it("refuses to run without the address of the site", () => {
+    try {
+      Object.assign(process.env, {
+        SUPABASE_URL: "https://x.supabase.co",
+        SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
+        API_URL: "https://api.example",
+      });
+      for (const key of ["SITE_URL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL"]) {
+        delete process.env[key];
+      }
+      assert.throws(() => config(), /SITE_URL/);
+    } finally {
+      restore();
+    }
   });
 });

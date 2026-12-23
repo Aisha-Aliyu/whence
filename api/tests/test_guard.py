@@ -141,3 +141,12 @@ def test_the_workers_ai_address_is_cloudflare_or_this_machine() -> None:
     ):
         with pytest.raises(ValidationError):
             settings(url)
+
+
+def test_readiness_checks_are_limited_for_everyone(database_url: str) -> None:
+    with make_client(database_url, readyz_per_minute=1) as app:
+        assert app.get("/readyz").status_code == 200
+        refused = app.get("/readyz")
+        assert refused.status_code == 429
+        assert int(refused.headers["retry-after"]) > 0
+        assert app.get("/healthz").status_code == 200

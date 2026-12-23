@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     questions_per_hour: int = Field(default=30, ge=1)
     uploads_per_hour: int = Field(default=20, ge=1)
     workspaces_per_hour: int = Field(default=10, ge=1)
+    # Everyone together: the readiness check is public and uses the database pool.
+    readyz_per_minute: int = Field(default=30, ge=1)
     # JSON bodies are small; uploads have their own limit, checked as they stream.
     max_json_bytes: int = Field(default=64_000, ge=1)
     # Interactive docs at /docs and /openapi.json. Off unless asked for.
