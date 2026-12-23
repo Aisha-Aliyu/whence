@@ -369,6 +369,26 @@ textarea.input {
   border-radius: var(--radius-md);
 }
 
+/* Shown only when loading takes a while, which is when the API is waking. */
+.waking {
+  margin-top: var(--space-4);
+  visibility: hidden;
+  animation: show-after-wait 0s linear 3s forwards;
+}
+
+@keyframes show-after-wait {
+  to {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waking {
+    animation: none;
+    visibility: visible;
+  }
+}
+
 /* Asking */
 
 .answer {

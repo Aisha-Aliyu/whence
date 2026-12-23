@@ -33,6 +33,10 @@ The API lives in `api/`. Its tests need a Postgres database they can wipe. In a 
 
 Codespaces is free within GitHub Free's monthly allowance of 120 core hours, which is 60 hours on the 2-core machine this container uses, and 15 GB-month of storage ([pricing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)). On an account with no payment method, GitHub blocks Codespaces when the allowance runs out instead of charging. Stop the codespace when you finish: open github.com/codespaces, tap the three dots next to it, then Stop codespace. A stopped codespace still uses storage, so delete it from the same menu when you no longer need it.
 
+## Deploy
+
+The API runs on Render's free plan, built from `api/Dockerfile` as [render.yaml](render.yaml) describes. The web app runs on Vercel's Hobby plan with `web/` as its root directory, and Supabase's free plan holds the database and runs sign-in. Free servers sleep when idle, so the first visit after a quiet spell can take up to a minute.
+
 ## Security
 
 Found a vulnerability? Please report it privately as described in [SECURITY.md](SECURITY.md), not in a public issue.

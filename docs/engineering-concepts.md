@@ -23,7 +23,7 @@ How Whence handles the problems production systems run into. Each row says what 
 
 | Concept | What it means | What Whence does | Day |
 | --- | --- | --- | --- |
-| Database migrations | Versioned, reviewable changes to the schema | Alembic migrations, reviewed in pull requests, run by the deploy pipeline before new code goes live | 4, 9 |
+| Database migrations | Versioned, reviewable changes to the schema | Alembic migrations, reviewed in pull requests, run when the API container starts and before it serves traffic, because Render's free plan has no pre-deploy step | 4, 9 |
 | Schema versioning | Knowing which schema version is live and changing it safely | Alembic's revision history. Breaking changes use expand then contract: add the new shape, move readers, remove the old shape later | 4 |
 | Database indexing | Data structures that make lookups fast | B-tree indexes on foreign keys and filters, HNSW for vectors, GIN for full text | 4, 6 |
 | Query optimization | Making queries cheap | `EXPLAIN ANALYZE` on hot queries and a `LIMIT` on every list. Vector search scans one workspace exactly, which takes milliseconds at a few thousand passages. Past that comes an HNSW index, which ranks first and filters after, so it needs pgvector's iterative index scans (version 0.8 and later) to keep small workspaces from getting too few results | 6 |
@@ -85,13 +85,13 @@ How Whence handles the problems production systems run into. Each row says what 
 | Horizontal scaling | Adding more instances | The API keeps no state between requests except the rate limit counters. Those move to shared storage first, so every copy sees the same counts, and then we can run more copies | 9 |
 | Vertical scaling | Moving to a bigger instance | Usually the first step when the database needs more room, once there is a budget for it | 9 |
 | Autoscaling | Adding and removing instances automatically | Serverless functions scale on their own within the free plan's quotas. We track usage against every quota so a busy day cannot get the app suspended | 9 |
-| Cold starts | A slow first request after a period of no traffic | Free hosts sleep or cold-start when idle, and Render's free plan takes about a minute to wake. The page shows that the server is waking instead of an error, and Day 9 measures each option | 9 |
+| Cold starts | A slow first request after a period of no traffic | Render's free plan sleeps after 15 idle minutes and takes about a minute to wake. The public pages start waking the API as they open (`/api/wake`), pages wait up to 70 seconds instead of failing, and the loading screen says why after 3 seconds | 9 |
 | Serverless limits | Caps on run time, memory and payload size | Part of the hosting decision. Vercel's free functions stop after 5 minutes, so ingestion works in batches small enough to finish inside one call | 9 |
 | Multi-region deployments | Running in several regions at once | Not needed. One region next to the database | - |
 | Service discovery | Services finding each other's addresses | Not needed with two services at fixed URLs | - |
 | Kubernetes and Helm charts | Container orchestration and its packaging format | Not needed (decision 12 in the architecture doc) | - |
 | Docker | Packaging an app with its whole environment | Images for the API and worker, so development, CI and any container host run the same thing | 4 |
-| Infrastructure as code and Terraform | Defining infrastructure in files under version control | Hosting settings live in the repository. Terraform only if we outgrow platform config | 9 |
+| Infrastructure as code and Terraform | Defining infrastructure in files under version control | Hosting settings live in the repository: `render.yaml` for the API and `web/vercel.json` for the web app. Terraform only if we outgrow platform config | 9 |
 | Build caching | Reusing work from earlier builds | Package and Docker layer caches in CI | 4 |
 | Cost optimization | Spending less for the same result | The budget is zero, so the real limits are free-plan quotas. Token budgets per workspace and for the demo, smaller models for grading, caching, and usage per answer in the admin view keep us inside them | 6, Later |
 

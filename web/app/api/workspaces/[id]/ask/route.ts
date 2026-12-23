@@ -27,7 +27,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body.data),
-      timeoutMs: 90_000,
+      timeoutMs: 150_000,
     });
     return new Response(upstream.body, {
       headers: { "content-type": "text/event-stream", "cache-control": "no-store" },

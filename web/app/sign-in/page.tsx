@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
 import { Message, SiteFooter, SiteHeader } from "@/components/chrome";
+import { WakeServer } from "@/components/wake";
 import { AuthForm } from "@/components/forms";
 import { safePath } from "@/lib/safe-path";
 
@@ -15,6 +16,7 @@ export default async function SignInPage({
   const { next, link } = await searchParams;
   return (
     <>
+      <WakeServer />
       <SiteHeader />
       <main id="main" className="page narrow">
         <h1>Sign in</h1>

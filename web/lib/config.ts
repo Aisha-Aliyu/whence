@@ -6,7 +6,13 @@ export function config() {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   const apiUrl = process.env.API_URL;
-  const siteUrl = process.env.SITE_URL;
+  // On Vercel the address can come from the platform: the production address in
+  // production, and each preview deployment's own address in previews.
+  const vercelHost =
+    process.env.VERCEL_ENV === "production"
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : process.env.VERCEL_URL;
+  const siteUrl = process.env.SITE_URL ?? (vercelHost ? `https://${vercelHost}` : undefined);
   if (!supabaseUrl || !supabaseKey || !apiUrl || !siteUrl) {
     throw new Error(
       "Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, API_URL and SITE_URL (see .env.example).",

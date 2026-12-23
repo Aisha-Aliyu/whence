@@ -48,6 +48,9 @@ def create_app(
             config.questions_per_hour, 3600, "questions"
         )
         app.state.upload_limiter = RateLimiter(config.uploads_per_hour, 3600, "uploads")
+        app.state.readyz_limiter = RateLimiter(
+            config.readyz_per_minute, 60, "readiness checks"
+        )
         app.state.workspace_limiter = RateLimiter(
             config.workspaces_per_hour, 3600, "new workspaces"
         )
@@ -87,7 +90,9 @@ def create_app(
 
     @app.get("/readyz", tags=["health"])
     def readyz(request: Request) -> JSONResponse:
-        """The API can reach its database."""
+        """The API can reach its database. Limited for everyone together, before
+        the pool is touched, because anyone can call it."""
+        request.app.state.readyz_limiter.hit("everyone")
         try:
             with request.app.state.pool.connection(timeout=2) as conn:
                 conn.execute("SELECT 1")

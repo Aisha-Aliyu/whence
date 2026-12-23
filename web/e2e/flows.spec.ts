@@ -36,6 +36,12 @@ async function uploadHandbook(page: Page): Promise<void> {
   await expect(page.getByText("Ready", { exact: true })).toBeVisible({ timeout: 20_000 });
 }
 
+test("anyone can wake the API, signed in or not", async ({ request }) => {
+  const response = await request.get("/api/wake");
+  expect(response.status()).toBe(204);
+  expect(response.headers()["cache-control"]).toBe("no-store");
+});
+
 test("signed-out visitors are sent to sign in", async ({ page }) => {
   await page.goto("/workspaces");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fworkspaces$/);

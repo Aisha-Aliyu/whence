@@ -24,7 +24,7 @@ Whence is a portfolio project, so the plan aims at a working demo in nine days. 
 
 ## Ship
 
-- [ ] Day 8, tests and security. End-to-end tests of the main flows, a security review with fixes, and keyboard and mobile checks. Concepts: threat modeling, OWASP Top 10.
+- [x] Day 8, tests and security. End-to-end tests of the main flows, a security review with fixes, and keyboard and mobile checks. Concepts: threat modeling, OWASP Top 10.
 - [ ] Day 9, deploy and showcase. The web app on Vercel, the API on a free host, the host's free subdomain, and a README with screenshots, the architecture, evaluation results and a short demo video. Concepts: deployment, cold starts.
 
 Cut to keep the project small: a background job queue, two-factor sign-in, analytics, feature flags, a full observability stack, load and chaos tests, an SEO day and a staging environment. Each can come back later if a job interview calls for it.

@@ -1,0 +1,10 @@
+# Only what the image needs. Keeps local secrets and caches out of the build.
+.env
+.env.*
+.venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+tests
+evals

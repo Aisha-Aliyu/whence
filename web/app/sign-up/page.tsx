@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { signUp } from "@/app/auth/actions";
 import { SiteFooter, SiteHeader } from "@/components/chrome";
+import { WakeServer } from "@/components/wake";
 import { AuthForm } from "@/components/forms";
 
 export const metadata: Metadata = { title: "Create an account" };
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Create an account" };
 export default function SignUpPage() {
   return (
     <>
+      <WakeServer />
       <SiteHeader />
       <main id="main" className="page narrow">
         <h1>Create an account</h1>
