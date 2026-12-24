@@ -4,7 +4,7 @@ Whence answers questions from your team's own documents, with citations that ope
 
 Live demo: [whence-ochre.vercel.app](https://whence-ochre.vercel.app). The free API sleeps when nobody uses it, so the first visit can take up to a minute.
 
-![A conversation in Whence: each answer cites the passage it came from](docs/screenshots/ask.png)
+![Whence on a laptop and a phone: each answer cites the passage it came from](docs/screenshots/banner.png)
 
 ## What it does
 
